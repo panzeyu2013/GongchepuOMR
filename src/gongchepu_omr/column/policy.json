@@ -1,0 +1,10 @@
+{
+  "views": 3,
+  "blend": 0.67,
+  "faint": 0,
+  "local": 0.6,
+  "prior": 0.08,
+  "thr": 0.35,
+  "dot": -0.1,
+  "special": 0
+}

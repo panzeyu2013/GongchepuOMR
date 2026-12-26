@@ -1,0 +1,6 @@
+{
+  "local": 0.55,
+  "dot": 0.6,
+  "threshold": 0.34,
+  "prior": 0.18
+}

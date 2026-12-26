@@ -1,0 +1,4 @@
+include README.md CHANGELOG.md
+include docs/*.md
+include scripts/check_dist.py
+include tests/test_*.py

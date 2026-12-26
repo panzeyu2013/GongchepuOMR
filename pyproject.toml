@@ -1,0 +1,52 @@
+[build-system]
+requires = ["setuptools>=69,<81", "wheel>=0.43"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gongchepu-omr"
+dynamic = ["version"]
+description = "Offline optical recognition of printed Gongche notation for KunquWiki v0.4"
+readme = "README.md"
+requires-python = ">=3.10,<3.13"
+dependencies = [
+    # Paddle imports setuptools at runtime, including on Python 3.10 and 3.11.
+    "setuptools>=69,<81",
+    "numpy==1.26.4",
+    "opencv-python-headless==4.10.0.84",
+    "paddlepaddle==3.3.1",
+    "PyMuPDF==1.28.2",
+]
+keywords = ["gongche", "kunqu", "omr"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Natural Language :: Chinese (Simplified)",
+    "Topic :: Multimedia :: Graphics :: Graphics Conversion",
+]
+
+[project.scripts]
+gongchepu-omr = "gongchepu_omr.cli:main"
+
+[tool.setuptools]
+include-package-data = false
+
+[tool.setuptools.dynamic]
+version = {attr = "gongchepu_omr.__version__"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+namespaces = false
+
+[tool.setuptools.package-data]
+"gongchepu_omr.wide" = ["gate.npz", "joint.npz", "mixed.npz", "prior.json"]
+"gongchepu_omr.refine" = ["chip.npz", "inserts.npz", "local.npz", "small.npz", "tuned.npz", "words.npz", "config.json"]
+"gongchepu_omr.study" = ["detail.npz", "style.npz", "verify.npz"]
+"gongchepu_omr.column" = ["ctc.npz", "local.npz", "start.npz", "config.json", "link_config.json", "policy.json"]
+"gongchepu_omr.spatial" = ["lane.npz", "step.npz", "final.json"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B", "UP"]
+ignore = ["B905"]
