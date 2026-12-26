@@ -2,7 +2,7 @@
 
 从竖排扫描 PDF、PNG 或 JPEG 识别唱词与旁谱，直接生成一份 **KunquWiki v0.4 工尺正文 JSON**。安装包包含自训谱字模型。自动识字需要另行准备本地 OCR 模型，也可直接提供唱词表。
 
-[输入与谱文规则](docs/usage.md) · [模型与评测范围](docs/model.md) · [构建与检查](docs/release.md)
+[输入与谱文规则](docs/usage.md) · [方案 A 与 AI 审稿](docs/review.md) · [模型与评测范围](docs/model.md) · [构建与检查](docs/release.md)
 
 ## 安装
 
@@ -43,6 +43,10 @@ gongchepu-omr page.png --page 2 -o page.json
   "gongche": ["【試唱】", "甲{上1尺/}乙[3]"]
 }
 ```
+
+## 从机器稿到校读稿
+
+将首次输出保留为 `omr.json`。按[AI 审稿流程与任务指令](docs/review.md)从原页独立清点，组织两名读者盲读，最后由主审回图裁决。校读通过后另存 `verified.json`，审稿证据单独留档。命令行工具只生成机器稿。
 
 ## Python
 

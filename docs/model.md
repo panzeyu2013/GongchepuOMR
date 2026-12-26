@@ -1,6 +1,6 @@
 # 模型与评测范围
 
-[返回首页](../README.md) · [谱文规则](usage.md)
+[返回首页](../README.md) · [谱文规则](usage.md) · [方案 A 与 AI 审稿](review.md)
 
 ## 识别流程
 
