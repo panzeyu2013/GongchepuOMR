@@ -15,6 +15,7 @@ dependencies = [
     "opencv-python-headless==4.10.0.84",
     "paddlepaddle==3.3.1",
     "PyMuPDF==1.28.2",
+    "PyYAML>=6,<7",
 ]
 keywords = ["gongche", "kunqu", "omr"]
 classifiers = [

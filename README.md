@@ -1,63 +1,63 @@
 # 工尺谱识别 · Gongchepu OMR
 
-Gongchepu OMR 按字位读取竖排工尺旁谱，将谱字、板眼、气口和腔法与外部唱词对齐。命令行和 Python 接口均输出一份 **KunquWiki v0.4 工尺正文**。
+从竖排扫描 PDF、PNG 或 JPEG 识别唱词与旁谱，直接生成一份 **KunquWiki v0.4 工尺正文 JSON**。安装包包含自训谱字模型。自动识字需要另行准备本地 OCR 模型，也可直接提供唱词表。
 
 [输入与谱文规则](docs/usage.md) · [模型与评测范围](docs/model.md) · [构建与检查](docs/release.md)
 
 ## 安装
 
-从 [Releases](https://github.com/panzeyu2013/GongchepuOMR/releases/latest) 下载含模型的 wheel。在 Python 3.10 至 3.12 的独立环境中安装。已在 Linux x86-64、Python 3.10、CPU 上测试。
+建议使用 Python 3.10 至 3.12 的独立环境。已在 Linux x86-64、Python 3.10、CPU 上测试。在源码目录运行 `python -m pip install .`，或安装本地 wheel。
 
 ```bash
-python -m pip install ./gongchepu_omr-0.1.0-py3-none-any.whl
+python -m pip install ./gongchepu_omr-0.2.0-py3-none-any.whl
 gongchepu-omr --version
 ```
 
-从源码安装可在仓库根目录运行 `python -m pip install .`。安装依赖后可离线识别。
+## 准备唱词
 
-## 识别一个字位
+自动识字使用 [PP-OCRv6_medium_rec](https://huggingface.co/PaddlePaddle/PP-OCRv6_medium_rec/tree/main)。程序只读取本地文件，不会自动下载。已有 PaddleX 缓存时，默认从 `~/.paddlex/official_models/PP-OCRv6_medium_rec/` 加载。
 
-准备扫描 PDF 和 UTF-8 唱词表 `words.csv`。例中选择第 2 页、右起第 1 栏、上起第 3 格，示例文字请替换成原字。
-
-```csv
-page,col,row,ocr
-2,1,3,甲
-```
+手动安装时，将 `inference.json`、`inference.pdiparams`、`inference.yml` 放在仓库外的同一目录，再设置环境变量。
 
 ```bash
-gongchepu-omr input.pdf --cell 2 1 3 --ocr words.csv -o notation.json
+export GONGCHEPU_OCR_MODEL_DIR="$HOME/models/PP-OCRv6_medium_rec"
 ```
 
-输出示意
+已有[唱词表](docs/usage.md)时可跳过模型准备，运行 `gongchepu-omr input.pdf --ocr words.csv -o notation.json`。
+
+## 从 PDF 识别
+
+每次处理一份底本。整折已单独存成 PDF 时可直接运行第一条命令。若输入是合订本，按 PDF 实际页码选择范围，起止页都包含在内。
+
+```bash
+gongchepu-omr input.pdf -o notation.json
+gongchepu-omr input.pdf --range 2 4 -o part.json
+gongchepu-omr page.png --page 2 -o page.json
+```
+
+省略 `-o` 时输出到标准输出。示意如下。
 
 ```json
 {
   "schemaVersion": "0.4",
-  "gongche": ["甲{上1尺/}"]
+  "gongche": ["【試唱】", "甲{上1尺/}乙[3]"]
 }
 ```
 
-省略 `-o` 时，标准输出为完整 JSON。整页识别需为有谱或独立板眼的字位提供唱词。缺字会列出位置，便于回图补录。用 `segment` 标明分段，分页和分栏不自动断段。
-
-## 识别多页
-
-```bash
-gongchepu-omr input.pdf --range 2 4 --ocr words.csv -o notation.json
-gongchepu-omr page.png --page 2 --ocr words.csv -o page.json
-```
+## Python
 
 ```python
-from pathlib import Path
-from gongchepu_omr import Recognizer, read_lyrics
+from gongchepu_omr import Recognizer
 
 reader = Recognizer()
-lyrics = read_lyrics(Path("words.csv"))
-doc = reader.pages("input.pdf", range(2, 5), lyrics=lyrics)
+doc = reader.pages("input.pdf")
 print(doc["gongche"][0])
 ```
 
+`reader.read("input.pdf", page=2)` 读取一页。`reader.pages("input.pdf", range(2, 5))` 读取连续页。已有逐格唱词时，可用 `--ocr words.csv` 或 Python 的 `lyrics` 参数替代自动识字。
+
 ## 适用范围
 
-使用方向正确的完整竖页，宽高比接近 1664 × 2440。模型适用于三栏印刷版面，每栏通常 18 格。手稿、双页合照及其他版式尚未验证。
+模型适用于三栏竖排印刷版面，每栏通常 18 格。请提供方向正确的完整单页，宽高比接近 1664 × 2440。手稿、双页合照和其他版式尚未验证。
 
-唱词由使用者提供。自动转录须对照原图校读，尤其是同音记号先后、小谱字与跨字腔法。程序不推算时值、调高或简谱校订。分发包提供推理代码和权重，不含曲谱与训练材料。
+请对照原图复核繁简异体、念白分段、曲牌和角色，以及同音记号次序、气口、小谱字与栏尾。程序不推算时值、调高或简谱校订。仓库不含曲谱或训练材料。

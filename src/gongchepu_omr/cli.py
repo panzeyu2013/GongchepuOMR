@@ -12,11 +12,11 @@ from .notation import read_lyrics, write_document
 def parser():
     cli = argparse.ArgumentParser(
         prog="gongchepu-omr",
-        description="离线识别竖排工尺谱，输出一份 v0.4 工尺正文 JSON。",
+        description="离线识别竖排工尺谱，自动识别唱词，输出一份 v0.4 工尺正文 JSON。默认读取整个文件。",
     )
     cli.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     cli.add_argument("input", type=Path, help="PDF、PNG 或 JPEG 文件路径")
-    scope = cli.add_mutually_exclusive_group(required=True)
+    scope = cli.add_mutually_exclusive_group()
     scope.add_argument("--page", type=int, action="append", help="PDF 页码或图片原页码，可重复指定")
     scope.add_argument(
         "--cell",
@@ -29,7 +29,9 @@ def parser():
     scope.add_argument(
         "--range", type=int, nargs=2, metavar=("FIRST", "LAST"), help="PDF 连续页，含首尾"
     )
-    cli.add_argument("--ocr", type=Path, required=True, help="唱词表，含 page,col,row,ocr 列")
+    cli.add_argument(
+        "--ocr", type=Path, help="可选，指定人工唱词表替代自动 OCR，含 page,col,row,ocr 列"
+    )
     cli.add_argument("-o", "--output", type=Path, help="正文 JSON 文件路径，默认写入标准输出")
     cli.add_argument("--force", action="store_true", help="允许覆盖指定的正文文件")
     return cli
@@ -43,6 +45,8 @@ def selection(args):
         numbers = sorted({p for p, c, r in wanted})
     elif args.page:
         numbers = sorted(set(args.page))
+    elif not args.range:
+        return None, wanted
     else:
         if args.input.suffix.lower() != ".pdf":
             raise ValueError("--range 只适用于 PDF")
@@ -69,13 +73,13 @@ def main(argv=None):
     try:
         numbers, wanted = selection(args)
         if args.output:
-            if args.output.resolve() in (args.input.resolve(), args.ocr.resolve()):
+            if args.output.resolve() in {p.resolve() for p in (args.input, args.ocr) if p}:
                 raise ValueError("请将输出与输入文件分开保存")
             if args.output.suffix.lower() != ".json" or args.output.is_dir():
                 raise ValueError("请指定 .json 文件路径")
             if args.output.exists() and not args.force:
                 raise ValueError("目标文件已存在，请更换文件名或使用 --force")
-        lyrics = read_lyrics(args.ocr)
+        lyrics = read_lyrics(args.ocr) if args.ocr else None
         doc = Recognizer().pages(args.input, numbers, lyrics=lyrics, cells=wanted)
         write_document(doc, args.output, overwrite=args.force)
     except (ValueError, OSError, csv.Error) as e:

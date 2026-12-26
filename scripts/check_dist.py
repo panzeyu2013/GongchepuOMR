@@ -32,6 +32,14 @@ def expected():
     ]
     require(sum(p.endswith(".npz") for p in items) == 17, "模型权重文件数量")
     require(sum(p.endswith(".json") for p in items) == 6, "参数文件数量")
+    for name in items:
+        path = PurePosixPath(name)
+        require(
+            "ocr_model" not in path.parts
+            and path.suffix in {".npz", ".json"}
+            and path.name != "inference.json",
+            f"不能分发外部模型文件 {name}",
+        )
     package.update({p: ROOT / "src" / p for p in items})
     for path in package.values():
         require(path.is_file() and not path.is_symlink(), path)

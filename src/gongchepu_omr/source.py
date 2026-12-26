@@ -56,19 +56,19 @@ def pdf_image(document, number):
     return np.frombuffer(pix.samples, np.uint8).reshape(pix.height, pix.width)
 
 
-def images(path: Path, numbers):
+def images(path: Path, numbers=None):
     if isinstance(numbers, range):
         if numbers.step <= 0 or numbers.start < 1 or numbers.start >= numbers.stop:
             raise ValueError("请输入有效的起止页码")
-    else:
+    elif numbers is not None:
         numbers = list(numbers)
-    if not numbers or (
-        not isinstance(numbers, range) and any(not isinstance(n, int) or n < 1 for n in numbers)
-    ):
-        raise ValueError("页码应为从 1 开始的整数")
+        if not numbers or any(not isinstance(n, int) or n < 1 for n in numbers):
+            raise ValueError("页码应为从 1 开始的整数")
     if not path.is_file():
         raise ValueError(f"找不到输入文件 {path}")
     if path.suffix.lower() != ".pdf":
+        if numbers is None:
+            numbers = [1]
         if len(numbers) != 1:
             raise ValueError("单张图片只能指定一个原页码")
         yield numbers[0], decode(path.read_bytes())
@@ -83,6 +83,8 @@ def images(path: Path, numbers):
     with document:
         if document.needs_pass:
             raise ValueError("请先提供已解锁的 PDF")
+        if numbers is None:
+            numbers = range(1, len(document) + 1)
         last = numbers[-1] if isinstance(numbers, range) else max(numbers)
         if last > len(document):
             raise ValueError(f"指定页码超出范围，文件共有 {len(document)} 页")

@@ -2,3 +2,5 @@ include README.md CHANGELOG.md
 include docs/*.md
 include scripts/check_dist.py
 include tests/test_*.py
+prune src/gongchepu_omr/ocr_model
+global-exclude *.pdiparams *.pdmodel inference.json inference.yml

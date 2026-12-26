@@ -45,3 +45,11 @@ output/
 *.npz
 !src/gongchepu_omr/*/*.json
 !src/gongchepu_omr/*/*.npz
+
+# External OCR models belong in the local PaddleX cache
+ocr_model/
+PP-OCRv6_medium_rec/
+*.pdiparams
+*.pdmodel
+inference.json
+inference.yml

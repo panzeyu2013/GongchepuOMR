@@ -4,20 +4,32 @@
 
 ## 选择范围
 
-一份底本一次调用。PDF 按文件页序从 1 开始，PNG 或 JPEG 指定原页码，以便判断奇偶页边距。栏从右向左，格从上向下，均从 1 开始。栏为 1 至 3，格通常为 1 至 18，只有检测到加排时才有第 19 格。
+一份底本一次调用。PDF 按文件页序从 1 开始，PNG 或 JPEG 建议指定原页码，以便判断奇偶页边距。栏从右向左，格从上向下，均从 1 开始。栏为 1 至 3，格通常为 1 至 18，只有检测到加排时才有第 19 格。
 
 | 参数 | 用法 |
 |---|---|
 | `--page 2` | 识别一页。PDF 可重复指定，按页码升序读取 |
 | `--range 2 4` | 识别 PDF 连续页，含首尾 |
 | `--cell 2 1 3` | 先读全页，再取指定格。可以重复指定 |
-| `--ocr words.csv` | 必填。按位置提供字位文字 |
+| `--ocr words.csv` | 可选。以完整字位表代替自动 OCR |
 | `-o notation.json` | 写入 UTF-8 JSON 文件。省略时写到标准输出 |
 | `--force` | 允许覆盖已有的目标文件，识别失败保留原文件 |
 
-前三种范围任选其一。多页会合并成一份正文。程序不向站点提交内容。
+前三种范围至多选一种，省略时读取整个 PDF，单张图片按第 1 页处理。多页会合并成一份正文。程序不向站点提交内容。
 
-## 准备唱词
+## 自动识字与分段
+
+请先[配置本机 OCR 模型](../README.md#准备唱词)。程序优先读取 `GONGCHEPU_OCR_MODEL_DIR`，未设置时使用 PaddleX 缓存。唱字按字位与音关联。连续无谱区域按墨迹分布查找题签、曲牌、笛色小注、夹白与多行小字念白。换页和换栏不自动断开连续的唱段。
+
+标题、角色、上下场和重复号由版面及字形推断，可能与正文混淆。程序不会自行补标点。无法读出唱字时会暂用文字区的 `□` 保住对应谱组，请核对原页后换成原字。单格选择仅用于看指定格，整段小字的分栏请用整页识别。
+
+## 可选的人工唱词表
+
+```bash
+gongchepu-omr input.pdf --range 2 4 --ocr words.csv -o notation.json
+```
+
+此模式完全使用给定的字位文字和分段，跳过自动 OCR 与题白分栏。
 
 UTF-8 CSV 每格一行，必需列为 `page,col,row,ocr`。同一位置只出现一次。人工录字和 OCR 结果均可使用。只填本次要录入的正文文字，先排除页眉、页码等杂字。
 
@@ -66,7 +78,7 @@ page,col,row,ocr,segment,lyric_type
 
 ## Python
 
-`Recognizer.read(path, page=2, lyrics=lyrics)` 读取一页。`Recognizer.pages(path, numbers, lyrics=lyrics)` 读取多页。`Recognizer.recognize(image, page=2, lyrics=lyrics)` 接受 uint8 灰度或 BGR 数组。三者都返回同一结构的字典，可传 `cells=[(2, 1, 3)]` 选择字位。工作进程可复用识别器。
+`Recognizer.read(path, page=2)` 读取一页。`Recognizer.pages(path, numbers=None)` 默认读取全部页。`Recognizer.recognize(image, page=2)` 接受 uint8 灰度或 BGR 数组。三者都返回同一结构的字典，可传 `cells=[(2, 1, 3)]` 选择字位。工作进程可复用识别器。
 
 ```python
 from gongchepu_omr import Lyric, Recognizer
