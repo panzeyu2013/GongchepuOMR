@@ -1,6 +1,6 @@
 # 输入与谱文规则
 
-[返回首页](../README.md) · [模型说明](model.md) · [方案 A 与 AI 审稿](review.md)
+[返回首页](../README.md) · [模型说明](model.md) · [AI 校读与主审裁决](review.md)
 
 ## 选择范围
 
